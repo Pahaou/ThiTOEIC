@@ -20,3 +20,8 @@ backend_backup/
 
 # Dữ liệu của extension VS Code, không thuộc đồ án
 .github/modernize/
+
+# Ảnh chụp màn hình và bản thiết kế HTML (app.txt, web.txt): giữ ở máy, không đưa lên git
+screenshots/
+/app.txt
+/web.txt
