@@ -1,0 +1,22 @@
+# Kết quả build (.NET: bin/obj; Flutter: .dart_tool, build)
+bin/
+obj/
+.dart_tool/
+frontend/build/
+# aspnet-core/build/ là script build của template ABP, KHÔNG ignore
+
+# Cấu hình máy cá nhân / bí mật (dùng dotnet user-secrets hoặc biến môi trường)
+appsettings.Development.json
+
+# Bản sao lưu, không nộp
+backend_backup/
+*_backup/
+
+# Tài liệu đề bài (Word/PDF và bản trích text của PDF), không đưa lên git
+*.pdf
+*.doc
+*.docx
+*.pdf.txt
+
+# Dữ liệu của extension VS Code, không thuộc đồ án
+.github/modernize/

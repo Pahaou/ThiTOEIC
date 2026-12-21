@@ -1,0 +1,109 @@
+@model TOEIC.Web.Models.Exams.ExamStatsViewModel
+@{
+    ViewBag.Title = "Thống kê";
+    var vi = new System.Globalization.CultureInfo("vi-VN");
+    var maxAttempts = Math.Max(1, Model.PerExam.Select(x => x.Attempts).DefaultIfEmpty(0).Max());
+    var cards = new[]
+    {
+        (Title: "Lượt làm bài", Icon: "assignment_turned_in", IconClass: "bg-primary-container text-primary",
+            Value: Model.AttemptCount.ToString("N0", vi), Note: "Tổng lượt nộp bài hoàn chỉnh"),
+        (Title: "Điểm trung bình", Icon: "analytics", IconClass: "bg-primary-container text-primary",
+            Value: $"{Math.Round(Model.AverageCorrect, MidpointRounding.AwayFromZero).ToString("N0", vi)}/100 câu đúng", Note: "Tính trên toàn bộ các đề đã xuất bản"),
+        (Title: "Đề đã xuất bản", Icon: "fact_check", IconClass: "bg-success-container text-on-success-container",
+            Value: Model.PublishedCount.ToString("N0", vi), Note: "Đang mở cho sinh viên ôn luyện"),
+    };
+}
+<!-- Main Content -->
+<main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+  <header class="flex flex-col gap-gutter-2xs">
+    <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Thống kê kết quả làm bài</h1>
+    <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+      Tổng hợp lượt làm bài, điểm trung bình và các câu hỏi sinh viên thường xuyên trả lời sai.
+    </p>
+  </header>
+
+  <!-- 3 Stat Cards -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+    @foreach (var card in cards)
+    {
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface rounded-lg border border-outline shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">@card.Title</h2>
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md @card.IconClass">
+            <span class="material-symbols-outlined" aria-hidden="true">@card.Icon</span>
+          </span>
+        </header>
+        <div>
+          <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">@card.Value</p>
+          <p class="font-body text-body-md text-on-surface-variant mt-gutter-2xs" data-design-text-token="body-md">@card.Note</p>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- Exam Bar Chart of Attempts -->
+  <section class="bg-surface rounded-lg border border-outline shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div>
+        <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Lượt làm bài theo đề thi</h2>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Số lượt sinh viên hoàn thành từng đề đã xuất bản</p>
+      </div>
+    </header>
+
+    <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+      @if (Model.PerExam.Count == 0)
+      {
+        <p class="font-body text-body-md text-on-surface-variant">Chưa có đề nào được xuất bản.</p>
+      }
+      @foreach (var row in Model.PerExam)
+      {
+        <div class="grid grid-cols-12 items-center gap-gutter-md">
+          <span class="col-span-4 font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">@row.Title</span>
+          <div class="col-span-7 h-4 rounded-full bg-primary-container overflow-hidden">
+            <div class="h-full rounded-full bg-primary" style="width: @(row.Attempts * 100 / maxAttempts)%;"></div>
+          </div>
+          <span class="col-span-1 text-right font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">@row.Attempts.ToString("N0", vi)</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Top 10 Hardest Questions Table -->
+  <section data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface rounded-lg border border-outline shadow-sm overflow-hidden">
+    <header class="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+      <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Top 10 câu sai nhiều nhất</h2>
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">10 câu hỏi có nhiều lượt trả lời sai nhất</span>
+    </header>
+
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-surface-container-low border-b border-outline">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+            <span data-design-text-token="label-md">Câu</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant w-40">
+            <span data-design-text-token="label-md">Phần</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant w-80">
+            <span data-design-text-token="label-md">Tỷ lệ sai</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-subtle">
+        @foreach (var row in Model.TopWrong)
+        {
+          <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+            <td class="px-gutter-lg py-gutter-sm font-label text-label-lg text-on-surface"><span data-design-text-token="label-lg">Câu @row.QuestionNumber — @row.ExamTitle</span></td>
+            <td class="px-gutter-lg py-gutter-sm font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Part @row.Part</span></td>
+            <td class="px-gutter-lg py-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="flex-1 h-2.5 rounded-full bg-danger-container overflow-hidden"><div class="h-full rounded-full bg-danger" style="width: @(row.WrongPercent)%;"></div></div>
+                <span class="font-mono text-mono-md text-danger tabular-nums w-12 text-right" data-design-text-token="mono-md">@(row.WrongPercent)%</span>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>

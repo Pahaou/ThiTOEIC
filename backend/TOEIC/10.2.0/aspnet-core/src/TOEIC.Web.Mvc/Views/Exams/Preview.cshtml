@@ -1,0 +1,145 @@
+@using TOEIC.Exams
+@model TOEIC.Web.Models.Exams.ExamPreviewViewModel
+@{
+    var exam = Model.Exam;
+    var selected = Model.Selected;
+    ViewBag.Title = "Xem trước đề";
+    int PartOf(Question q) => q.Group?.Part ?? 5;
+    var parts = new[]
+    {
+        (Part: 5, Range: "101–130", Name: "Hoàn thành câu"),
+        (Part: 6, Range: "131–146", Name: "Hoàn thành đoạn văn"),
+        (Part: 7, Range: "147–200", Name: "Đọc hiểu"),
+    };
+    const string chip = "block text-center py-gutter-xs rounded border border-outline-subtle bg-surface-container-low font-mono text-mono-md text-on-surface hover:border-primary transition-colors duration-state-change tabular-nums";
+    const string chipActive = "block text-center py-gutter-xs rounded border border-primary bg-primary text-on-primary font-mono text-mono-md tabular-nums";
+}
+<!-- Main Content -->
+<main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+  <!-- Top Exam Header Card -->
+  <header class="bg-surface rounded-lg border border-outline shadow-sm p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <a asp-action="Index" class="inline-flex items-center gap-gutter-2xs font-label text-label-md text-primary hover:underline w-fit">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Quay lại danh sách đề</span>
+      </a>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">@exam.Title</h1>
+        @if (exam.Status == ExamStatus.Published)
+        {
+          <span data-component-id="chip-published" data-component-type="chip" data-component-variant="success" class="inline-flex items-center px-gutter-sm py-gutter-2xs rounded-full bg-success-container text-on-success-container font-label text-label-md">
+            <span data-design-text-token="label-md">Đã xuất bản</span>
+          </span>
+        }
+        else
+        {
+          <span data-component-id="chip-draft" data-component-type="chip" data-component-variant="neutral" class="inline-flex items-center px-gutter-sm py-gutter-2xs rounded-full bg-neutral-container text-on-neutral-container font-label text-label-md">
+            <span data-design-text-token="label-md">Bản nháp</span>
+          </span>
+        }
+      </div>
+    </div>
+
+    @if (exam.Status == ExamStatus.Draft)
+    {
+      <!-- COMPONENT: button-accent -->
+      <button type="button" data-id="@exam.Id" data-title="@exam.Title" onclick="openPublish(this.dataset.id, this.dataset.title)" data-component-id="button-accent" data-component-type="button" data-component-variant="accent" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+        <span data-design-text-token="label-lg">Xuất bản đề thi</span>
+      </button>
+    }
+  </header>
+
+  <!-- Two-Column Question Browser + Preview -->
+  <div class="grid grid-cols-12 gap-gutter-lg items-start">
+    <!-- Left Question List by Part -->
+    <aside class="col-span-12 lg:col-span-4 bg-surface rounded-lg border border-outline shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+      @foreach (var p in parts)
+      {
+        var questions = exam.Questions.Where(q => PartOf(q) == p.Part).OrderBy(q => q.QuestionNumber).ToList();
+        <div class="@(p.Part == 5 ? "" : "pt-gutter-md border-t border-outline-subtle ")flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Part @p.Part (@p.Range)</h2>
+            <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">@questions.Count câu</span>
+          </div>
+          <div class="grid grid-cols-5 gap-gutter-xs">
+            @foreach (var q in questions)
+            {
+              <a asp-action="Preview" asp-route-id="@exam.Id" asp-route-q="@q.QuestionNumber" aria-current="@(q == selected ? "true" : null)" class="@(q == selected ? chipActive : chip)">@q.QuestionNumber</a>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+
+    <!-- Right Question Detail Card -->
+    <section class="col-span-12 lg:col-span-8">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface rounded-lg border border-outline shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
+        <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-subtle">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-2xs rounded-md bg-primary-container text-on-primary-container font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">Câu @selected.QuestionNumber</span>
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Part @PartOf(selected) — @parts.First(p => p.Part == PartOf(selected)).Name</span>
+          </div>
+          <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">@selected.QuestionNumber / 200</span>
+        </header>
+
+        @if (selected.Group != null)
+        {
+          @foreach (var passage in selected.Group.Passages.OrderBy(x => x.SortOrder))
+          {
+            <div class="rounded-md border border-outline-subtle bg-surface-container-low p-gutter-md font-body text-body-md text-on-surface whitespace-pre-line">@passage.Content</div>
+          }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(selected.Text))
+        {
+          <p class="font-body text-body-lg text-on-surface text-pretty whitespace-pre-line" data-design-text-token="body-lg">@selected.Text</p>
+        }
+
+        <!-- 4 Answer Options A-D -->
+        <div class="flex flex-col gap-gutter-sm">
+          @foreach (var option in selected.Options.OrderBy(o => o.Label))
+          {
+            if (option.IsCorrect)
+            {
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md border border-success bg-success-container text-on-success-container">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg"><strong>@(option.Label).</strong> @option.Text</span>
+                <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-2xs font-label text-label-md text-on-success-container">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-md">Đáp án đúng</span>
+                </span>
+              </div>
+            }
+            else
+            {
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md border border-outline-subtle bg-surface-container-low">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md"><strong class="font-label">@(option.Label).</strong> @option.Text</span>
+              </div>
+            }
+          }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(selected.Hint))
+        {
+          <!-- Gợi ý giải thích Box -->
+          <div class="bg-primary-container/50 border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-on-primary-container">
+              <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
+              <h3 class="font-label text-label-lg" data-design-text-token="label-lg">Gợi ý giải thích</h3>
+            </div>
+            <p class="font-body text-body-md text-on-surface text-pretty whitespace-pre-line" data-design-text-token="body-md">@selected.Hint</p>
+          </div>
+        }
+
+        <footer class="flex items-center justify-end pt-gutter-md border-t border-outline-subtle">
+          <!-- COMPONENT: button-with-icon-secondary -->
+          <a asp-action="Edit" asp-route-id="@exam.Id" asp-route-no="@selected.QuestionNumber" data-component-id="button-with-icon-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-surface text-primary border border-outline font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-lg">Sửa câu này</span>
+          </a>
+        </footer>
+      </article>
+    </section>
+  </div>
+</main>
+<partial name="_PublishModal" />

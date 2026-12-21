@@ -1,0 +1,106 @@
+﻿@using Abp.Authorization.Users
+@model TOEIC.Web.Models.Account.LoginFormViewModel
+@{
+    Layout = "~/Views/Shared/_StitchLayout.cshtml";
+    ViewBag.Title = "Đăng nhập";
+    ViewBag.HideSidebar = true;
+}
+<main class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+  <!-- Left Branding Panel -->
+  <section class="bg-primary text-on-primary p-section flex flex-col justify-between">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-10 h-10 rounded-md bg-on-primary/15 flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary" aria-hidden="true">menu_book</span>
+      </div>
+      <div>
+        <p class="font-title text-title-md text-on-primary" data-design-text-token="title-md">TOEIC Reading</p>
+        <p class="font-label text-label-md text-on-primary/80" data-design-text-token="label-md">Cổng Giảng viên</p>
+      </div>
+    </div>
+
+    <div class="max-w-lg flex flex-col gap-gutter-lg my-section">
+      <h1 class="font-display text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+        Quản trị đề thi TOEIC Reading chuẩn mực và nhẹ nhàng
+      </h1>
+      <p class="font-body text-body-lg text-on-primary/85 text-pretty" data-design-text-token="body-lg">
+        Không gian làm việc chuyên biệt giúp giảng viên biên soạn, kiểm tra định dạng đề từ Word và theo dõi năng lực đọc hiểu của sinh viên.
+      </p>
+
+      <ul class="flex flex-col gap-gutter-md pt-gutter-md border-t border-on-primary/20">
+        <li class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-primary" aria-hidden="true">upload_file</span>
+          <span class="font-body text-body-md text-on-primary" data-design-text-token="body-md">Nhập đề 100 câu từ file .docx và tự động kiểm tra lỗi</span>
+        </li>
+        <li class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-primary" aria-hidden="true">fact_check</span>
+          <span class="font-body text-body-md text-on-primary" data-design-text-token="body-md">Rà soát chi tiết Part 5, Part 6, Part 7 trước khi xuất bản</span>
+        </li>
+        <li class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-primary" aria-hidden="true">bar_chart</span>
+          <span class="font-body text-body-md text-on-primary" data-design-text-token="body-md">Thống kê điểm trung bình và Top 10 câu sai nhiều nhất</span>
+        </li>
+      </ul>
+    </div>
+
+    <p class="font-label text-label-md text-on-primary/90" data-design-text-token="label-md">
+      Hệ thống Khảo thí Ngoại ngữ · Phiên bản Giảng viên 2.4
+    </p>
+  </section>
+
+  <!-- Right Login Form Panel -->
+  <section class="bg-background flex items-center justify-center p-gutter-xl">
+    <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md bg-surface rounded-lg border border-outline shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Đăng nhập</h2>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+          Sử dụng tài khoản giảng viên được cấp để truy cập ngân hàng đề thi.
+        </p>
+      </header>
+
+      <form id="LoginForm" asp-action="Login" method="post" class="flex flex-col gap-gutter-md">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+        <p id="LoginError" role="alert" hidden class="rounded-md bg-danger-container text-on-danger-container px-gutter-md py-gutter-sm font-body text-body-md"></p>
+
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Tên đăng nhập hoặc email</span>
+          <input type="text" name="usernameOrEmailAddress" required autofocus maxlength="@AbpUserBase.MaxEmailAddressLength" autocomplete="username" placeholder="Tên đăng nhập hoặc email" class="w-full rounded-md border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+        </label>
+
+        <!-- COMPONENT: input-field-password -->
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Mật khẩu</span>
+          <input type="password" name="password" required maxlength="@AbpUserBase.MaxPlainPasswordLength" placeholder="Nhập mật khẩu" autocomplete="current-password" class="w-full rounded-md border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+        </label>
+
+        <div class="pt-gutter-xs">
+          <!-- COMPONENT: button-accent -->
+          <button data-component-id="button-accent" data-component-type="button" data-component-variant="accent" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Đăng nhập</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+@section scripts {
+<script>
+  // Account/Login của ABP trả về JSON (AjaxResponse): thành công có targetUrl, thất bại có error.message
+  document.getElementById('LoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var error = document.getElementById('LoginError');
+    error.hidden = true;
+    var data = null;
+    try {
+      var response = await fetch(this.action, { method: 'POST', body: new FormData(this), headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      data = await response.json();
+    } catch (ex) { }
+    if (data && data.success) {
+      location.href = data.targetUrl || '/';
+      return;
+    }
+    error.textContent = (data && data.error && data.error.message) || 'Đăng nhập thất bại, vui lòng thử lại.';
+    error.hidden = false;
+  });
+</script>
+}

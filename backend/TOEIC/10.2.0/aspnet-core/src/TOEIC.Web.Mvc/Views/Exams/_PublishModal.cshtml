@@ -1,0 +1,43 @@
+@* Hộp thoại "Xuất bản đề thi này?" dùng chung; nút mở gọi openPublish(id, title). *@
+<!-- Confirmation Modal Overlay: Xuất bản đề thi này? -->
+<div id="publish-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-gutter-lg">
+  <form asp-controller="Exams" asp-action="Publish" method="post" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-md bg-surface rounded-lg border border-outline shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+    <input type="hidden" name="id" id="publish-modal-id">
+    <header class="flex items-start justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-container text-on-accent-container shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+        </span>
+        <h2 id="publish-modal-title" class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Xuất bản đề thi này?</h2>
+      </div>
+      <button type="button" aria-label="Đóng hộp thoại" onclick="closePublish()" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+        Sau khi xuất bản, đề thi <strong class="text-on-surface" id="publish-modal-exam"></strong> sẽ mở cho sinh viên làm bài và bắt đầu ghi nhận thống kê kết quả.
+      </p>
+    </div>
+
+    <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
+      <button type="button" onclick="closePublish()" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-md bg-surface text-on-surface-variant border border-outline font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Hủy</span>
+      </button>
+      <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Xác nhận xuất bản</span>
+      </button>
+    </footer>
+  </form>
+</div>
+<script>
+  function openPublish(id, title) {
+    document.getElementById('publish-modal-id').value = id;
+    document.getElementById('publish-modal-exam').textContent = title;
+    document.getElementById('publish-modal').classList.remove('hidden');
+  }
+  function closePublish() {
+    document.getElementById('publish-modal').classList.add('hidden');
+  }
+</script>

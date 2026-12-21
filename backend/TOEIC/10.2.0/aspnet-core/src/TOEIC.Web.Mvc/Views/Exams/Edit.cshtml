@@ -1,0 +1,120 @@
+@using TOEIC.Exams
+@model TOEIC.Exams.Question
+@{
+    ViewBag.Title = "Sửa câu hỏi";
+    var exam = Model.Exam;
+    var locked = exam.Status == ExamStatus.Published;
+    var isPart6 = Model.Group?.Part == 6;
+    var switches = new[]
+    {
+        (Name: "shuffleQuestions", Title: "Hoán vị câu hỏi", Note: "Trộn thứ tự câu trong cùng Part", On: exam.ShuffleQuestions),
+        (Name: "shuffleOptions", Title: "Hoán vị đáp án", Note: "Tự động đảo vị trí A, B, C, D", On: Model.ShuffleOptions),
+    };
+}
+<!-- Main Content -->
+<main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+  <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <a asp-action="Preview" asp-route-id="@exam.Id" asp-route-q="@Model.QuestionNumber" class="inline-flex items-center gap-gutter-2xs font-label text-label-md text-primary hover:underline w-fit">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Quay lại Xem trước đề</span>
+      </a>
+      <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Sửa câu hỏi @Model.QuestionNumber — @exam.Title</h1>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <!-- COMPONENT: button-primary -->
+      <button type="submit" form="EditForm" disabled="@locked" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">save</span>
+        <span data-design-text-token="label-lg">Lưu thay đổi</span>
+      </button>
+
+      @if (!locked)
+      {
+        <!-- COMPONENT: button-accent -->
+        <button type="button" data-id="@exam.Id" data-title="@exam.Title" onclick="openPublish(this.dataset.id, this.dataset.title)" data-component-id="button-accent" data-component-type="button" data-component-variant="accent" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+          <span data-design-text-token="label-lg">Xuất bản</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (locked || TempData["Error"] != null)
+  {
+    <div role="alert" class="bg-danger-container border border-danger/30 rounded-lg p-gutter-md flex items-start gap-gutter-sm max-w-4xl">
+      <span class="material-symbols-outlined text-on-danger-container mt-0.5 shrink-0" aria-hidden="true">error</span>
+      <p class="font-body text-body-md text-on-danger-container" data-design-text-token="body-md">@(TempData["Error"] ?? "Đề đã xuất bản, không được sửa nội dung.")</p>
+    </div>
+  }
+  @if (TempData["Success"] != null)
+  {
+    <div role="status" class="bg-success-container border border-success/30 rounded-lg p-gutter-md flex items-center gap-gutter-sm max-w-4xl">
+      <span class="material-symbols-outlined text-on-success-container shrink-0" aria-hidden="true">check_circle</span>
+      <p class="font-body text-body-md text-on-success-container" data-design-text-token="body-md">@TempData["Success"]</p>
+    </div>
+  }
+
+  <!-- Edit Question Form Card -->
+  <form id="EditForm" asp-action="Edit" asp-route-id="@exam.Id" asp-route-no="@Model.QuestionNumber" method="post" class="max-w-4xl">
+    <fieldset disabled="@locked" class="bg-surface rounded-lg border border-outline shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Question Text -->
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nội dung câu hỏi</span>
+        <textarea name="text" rows="3" required="@(!isPart6)" class="w-full rounded-md border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">@Model.Text</textarea>
+      </label>
+
+      <!-- 4 Answer Fields with Radio for Correct One -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Các phương án trả lời (chọn 1 đáp án đúng)</span>
+
+        @foreach (var option in Model.Options.OrderBy(o => o.Label))
+        {
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md border border-outline-subtle bg-surface-container-low has-[:checked]:border-success has-[:checked]:bg-success-container">
+            <input type="radio" name="correct" value="@option.Label" checked="@option.IsCorrect" required aria-label="Chọn đáp án @option.Label là đáp án đúng" class="peer w-4 h-4 text-primary border-outline focus:ring-primary">
+            <span class="font-label text-label-lg text-on-surface w-6" data-design-text-token="label-lg">@(option.Label).</span>
+            <input type="text" name="options" value="@option.Text" required aria-label="Phương án @option.Label" class="flex-1 rounded-md border border-outline bg-surface px-gutter-md py-gutter-xs font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <span class="hidden peer-checked:inline font-label text-label-md text-on-success-container px-gutter-xs" data-design-text-token="label-md">Đáp án đúng</span>
+          </div>
+        }
+      </div>
+
+      <!-- Hint / Explanation -->
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Gợi ý giải thích</span>
+        <textarea name="hint" rows="3" class="w-full rounded-md border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">@Model.Hint</textarea>
+      </label>
+
+      <!-- Shuffle Toggles -->
+      <div class="pt-gutter-md border-t border-outline-subtle grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        @foreach (var s in switches)
+        {
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-surface-container-low border border-outline-subtle">
+            <div class="flex flex-col gap-gutter-2xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">@s.Title</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">@s.Note</span>
+            </div>
+            <button type="button" role="switch" aria-checked="@(s.On ? "true" : "false")" aria-label="@s.Title" onclick="toggleSwitch(this)" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent @(s.On ? "bg-primary" : "bg-outline") transition-colors duration-state-change">
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow @(s.On ? "translate-x-5" : "translate-x-0") transition duration-state-change"></span>
+            </button>
+            <input type="hidden" name="@s.Name" value="@(s.On ? "true" : "false")">
+          </div>
+        }
+      </div>
+    </fieldset>
+  </form>
+</main>
+<partial name="_PublishModal" />
+@section scripts {
+<script>
+  function toggleSwitch(button) {
+    var on = button.getAttribute('aria-checked') !== 'true';
+    button.setAttribute('aria-checked', on);
+    button.classList.toggle('bg-primary', on);
+    button.classList.toggle('bg-outline', !on);
+    button.firstElementChild.classList.toggle('translate-x-5', on);
+    button.firstElementChild.classList.toggle('translate-x-0', !on);
+    button.nextElementSibling.value = on;
+  }
+</script>
+}

@@ -1,0 +1,128 @@
+@model TOEIC.Exams.ExamImportResult
+@{
+    ViewBag.Title = "Import đề";
+}
+<!-- Main Content -->
+<main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+  <header class="flex flex-col gap-gutter-2xs">
+    <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Import đề thi từ Word</h1>
+    <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+      Tải lên file .docx chứa đầy đủ 100 câu hỏi (Part 5: 101–130, Part 6: 131–146, Part 7: 147–200).
+    </p>
+  </header>
+
+  <!-- Drag & Drop Upload Zone -->
+  <form id="ImportForm" asp-action="Import" method="post" enctype="multipart/form-data">
+    <section id="DropZone" class="bg-surface rounded-lg border-2 border-dashed border-outline shadow-sm p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+      <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+      </div>
+      <div class="flex flex-col gap-gutter-2xs">
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kéo thả file đề thi .docx vào đây</p>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hỗ trợ định dạng Microsoft Word (.docx), dung lượng tối đa 10 MB</p>
+      </div>
+      <!-- COMPONENT: button-accent -->
+      <label data-component-id="button-accent" data-component-type="button" data-component-variant="accent" class="cursor-pointer inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 focus-within:outline-none focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+        <span data-design-text-token="label-lg">Chọn file</span>
+        <input id="ImportFile" type="file" name="file" accept=".docx" class="sr-only" onchange="this.form.submit()">
+      </label>
+    </section>
+  </form>
+
+  @if (Model != null && Model.Errors.Count > 0)
+  {
+    <section class="flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">@ViewBag.FileName</h2>
+
+      <!-- Red Error Banner -->
+      <div role="alert" class="bg-danger-container border border-danger/30 rounded-lg p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-on-danger-container mt-0.5 shrink-0" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-gutter-2xs">
+          <p class="font-title text-title-md text-on-danger-container" data-design-text-token="title-md">Không lưu đề thi</p>
+          <p class="font-body text-body-md text-on-danger-container" data-design-text-token="body-md">
+            File tải lên có @Model.Errors.Count lỗi cấu trúc cần khắc phục trước khi hệ thống tạo bản nháp.
+          </p>
+        </div>
+      </div>
+
+      <!-- Error Table -->
+      <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface rounded-lg border border-outline shadow-sm overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-surface-container-low border-b border-outline">
+            <tr>
+              <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant w-28">
+                <span data-design-text-token="label-md">Câu</span>
+              </th>
+              <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant w-56">
+                <span data-design-text-token="label-md">Loại lỗi</span>
+              </th>
+              <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+                <span data-design-text-token="label-md">Mô tả</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-subtle">
+            @foreach (var error in Model.Errors)
+            {
+              <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-lg py-gutter-sm font-mono text-mono-md text-on-surface tabular-nums">
+                  <span data-design-text-token="mono-md">@(error.Question?.ToString() ?? "—")</span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm">
+                  <span data-component-id="chip-danger" data-component-type="chip" data-component-variant="danger" class="inline-flex items-center px-gutter-sm py-gutter-2xs rounded-full bg-danger-container text-on-danger-container font-label text-label-md">
+                    <span data-design-text-token="label-md">@error.Type</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm font-body text-body-md text-on-surface">
+                  <span data-design-text-token="body-md">@error.Message</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+  else if (Model?.ExamId != null)
+  {
+    <section class="flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">@ViewBag.FileName</h2>
+
+      <!-- Green Success Banner -->
+      <div class="bg-success-container border border-success/30 rounded-lg p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-success-container shrink-0" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-gutter-2xs">
+            <p class="font-title text-title-md text-on-success-container" data-design-text-token="title-md">Đã tạo đề, 100 câu</p>
+            <p class="font-body text-body-md text-on-success-container" data-design-text-token="body-md">
+              Đề thi đã được lưu ở trạng thái Bản nháp (Part 5: 30 câu, Part 6: 16 câu, Part 7: 54 câu).
+            </p>
+          </div>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <a asp-action="Preview" asp-route-id="@Model.ExamId" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span data-design-text-token="label-lg">Xem trước</span>
+        </a>
+      </div>
+    </section>
+  }
+</main>
+@section scripts {
+<script>
+  // Kéo thả file vào vùng upload thì gửi form luôn
+  (function () {
+    var zone = document.getElementById('DropZone');
+    var input = document.getElementById('ImportFile');
+    zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('border-primary'); });
+    zone.addEventListener('dragleave', function () { zone.classList.remove('border-primary'); });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      input.files = e.dataTransfer.files;
+      input.form.submit();
+    });
+  })();
+</script>
+}

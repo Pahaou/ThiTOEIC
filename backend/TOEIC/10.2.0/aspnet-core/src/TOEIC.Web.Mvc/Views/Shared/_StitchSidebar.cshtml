@@ -1,0 +1,55 @@
+@using TOEIC.Sessions
+@inject ISessionAppService SessionAppService
+@{
+    var user = (await SessionAppService.GetCurrentLoginInformations()).User;
+    var fullName = $"{user?.Surname} {user?.Name}".Trim();
+    var words = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = string.Concat(words.TakeLast(2).Select(w => char.ToUpperInvariant(w[0])));
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    const string active = "flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-primary-container text-primary font-label text-label-lg";
+    const string normal = "flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change";
+}
+<!-- Persistent Left Sidebar -->
+<aside class="w-64 shrink-0 bg-surface border-r border-outline min-h-screen flex flex-col justify-between p-gutter-lg">
+  <div class="flex flex-col gap-gutter-xl">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+      </div>
+      <div>
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TOEIC Reading</p>
+        <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Cổng Giảng viên</p>
+      </div>
+    </div>
+
+    <nav aria-label="Điều hướng chính" class="flex flex-col gap-gutter-xs">
+      <a asp-controller="Exams" asp-action="Index" class="@(action is "Import" or "Stats" ? normal : active)">
+        <span class="material-symbols-outlined" aria-hidden="true">description</span>
+        <span data-design-text-token="label-lg">Đề thi</span>
+      </a>
+      <a asp-controller="Exams" asp-action="Import" class="@(action == "Import" ? active : normal)">
+        <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+        <span data-design-text-token="label-lg">Import đề</span>
+      </a>
+      <a asp-controller="Exams" asp-action="Stats" class="@(action == "Stats" ? active : normal)">
+        <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-lg">Thống kê</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="pt-gutter-md border-t border-outline-subtle flex items-center justify-between gap-gutter-sm">
+    <div class="flex items-center gap-gutter-sm min-w-0">
+      <div class="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 font-label text-label-md" data-design-text-token="label-md">
+        @initials
+      </div>
+      <div class="min-w-0">
+        <p class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">@fullName</p>
+        <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Giảng viên</p>
+      </div>
+    </div>
+    <a asp-controller="Account" asp-action="Logout" aria-label="Đăng xuất" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+    </a>
+  </div>
+</aside>

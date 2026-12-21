@@ -1,0 +1,105 @@
+@using TOEIC.Exams
+@model List<TOEIC.Web.Models.Exams.ExamListItem>
+@{
+    ViewBag.Title = "Danh sách đề";
+}
+<!-- Main Content -->
+<main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+  <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-2xs">
+      <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Danh sách đề thi</h1>
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Quản lý ngân hàng đề thi TOEIC Reading (100 câu · 75 phút) và trạng thái xuất bản.
+      </p>
+    </div>
+
+    <!-- COMPONENT: button-with-icon -->
+    <a asp-action="Import" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-accent text-on-accent font-label text-label-lg shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+      <span data-design-text-token="label-lg">Import đề mới</span>
+    </a>
+  </header>
+
+  <!-- Search Toolbar -->
+  <form method="get" asp-action="Index" class="flex items-center justify-between gap-gutter-md">
+    <!-- COMPONENT: input-field-icon -->
+    <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full max-w-md">
+      <span class="sr-only">Tìm kiếm đề thi</span>
+      <span class="material-symbols-outlined absolute left-3 text-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+      <input type="search" name="q" value="@ViewBag.Query" placeholder="Tìm theo tên đề thi..." class="w-full rounded-md border border-outline bg-surface pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+    </label>
+  </form>
+
+  <!-- Exam Table Card -->
+  <!-- COMPONENT: table-standard -->
+  <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface rounded-lg border border-outline shadow-sm overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-surface-container-low border-b border-outline">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+            <span data-design-text-token="label-md">Tên đề</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+            <span data-design-text-token="label-md">Số câu</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+            <span data-design-text-token="label-md">Thời gian</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant">
+            <span data-design-text-token="label-md">Trạng thái</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-md text-on-surface-variant text-right">
+            <span data-design-text-token="label-md">Thao tác</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-subtle">
+        @if (Model.Count == 0)
+        {
+          <tr>
+            <td colspan="5" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Chưa có đề thi nào.</td>
+          </tr>
+        }
+        @foreach (var exam in Model)
+        {
+          <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+            <td class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface">
+              <span data-design-text-token="label-lg">@exam.Title</span>
+            </td>
+            <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">
+              <span data-design-text-token="body-md">@exam.QuestionCount</span>
+            </td>
+            <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">
+              <span data-design-text-token="body-md">75 phút</span>
+            </td>
+            <td class="px-gutter-lg py-gutter-md">
+              @if (exam.Status == ExamStatus.Published)
+              {
+                <span data-component-id="chip-published" data-component-type="chip" data-component-variant="success" class="inline-flex items-center gap-gutter-2xs px-gutter-sm py-gutter-2xs rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                  <span data-design-text-token="label-md">Đã xuất bản</span>
+                </span>
+              }
+              else
+              {
+                <span data-component-id="chip-draft" data-component-type="chip" data-component-variant="neutral" class="inline-flex items-center gap-gutter-2xs px-gutter-sm py-gutter-2xs rounded-full bg-neutral-container text-on-neutral-container font-label text-label-md">
+                  <span data-design-text-token="label-md">Bản nháp</span>
+                </span>
+              }
+            </td>
+            <td class="px-gutter-lg py-gutter-md text-right">
+              <div class="inline-flex items-center gap-gutter-md">
+                <a asp-action="Preview" asp-route-id="@exam.Id" class="font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">Xem trước</a>
+                <a asp-action="Edit" asp-route-id="@exam.Id" class="font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">Sửa</a>
+                @if (exam.Status == ExamStatus.Draft)
+                {
+                  <button type="button" data-id="@exam.Id" data-title="@exam.Title" onclick="openPublish(this.dataset.id, this.dataset.title)" class="font-label text-label-md text-on-accent-container hover:underline" data-design-text-token="label-md">Xuất bản</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</main>
+<partial name="_PublishModal" />
