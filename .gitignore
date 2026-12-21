@@ -25,3 +25,6 @@ backend_backup/
 screenshots/
 /app.txt
 /web.txt
+
+# Log khi chạy server
+App_Data/Logs/
